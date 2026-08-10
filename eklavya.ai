@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eklavya - Decentralized Waste-to-Energy Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0a0d14;
+            --bg-secondary: #121824;
+            --bg-card: #1a2233;
+            --accent-green: #10b981;
+            --accent-green-glow: rgba(16, 185, 129, 0.25);
+            --accent-cyan: #06b6d4;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #2e3a52;
+            --font-main: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-green);
+        }
+
+        /* Navigation Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 13, 20, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #fff;
+        }
+
+        .logo i {
+            color: var(--accent-green);
+            filter: drop-shadow(0 0 8px var(--accent-green));
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-green);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent-green);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        /* Cards & Section Styling */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fff;
+        }
+
+        .section-title i {
+            color: var(--accent-cyan);
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Interactive Simulator Controls */
+        .simulator-box {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--accent-green);
+            border-radius: 8px;
+            font-family: var(--font-code);
+            font-size: 1.1rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green-glow);
+        }
+
+        .select-input {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-family: var(--font-main);
+            outline: none;
+        }
+
+        .select-input optgroup {
+            background: var(--bg-secondary);
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .select-input option {
+            background: var(--bg-primary);
+            color: var(--text-main);
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .metric-card .title {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-green);
+            margin: 0.5rem 0;
+            font-family: var(--font-code);
+        }
+
+        .metric-card .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Locations List */
+        .location-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .location-item:hover, .location-item.active {
+            border-color: var(--accent-green);
+            background: rgba(26, 34, 51, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .location-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .location-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .location-type {
+            font-size: 0.75rem;
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-cyan);
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .progress-bar-container {
+            background: var(--bg-primary);
+            border-radius: 6px;
+            height: 10px;
+            width: 100%;
+            margin-top: 0.75rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+            border-radius: 6px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* AI Chatbot Section */
+        .ai-chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .ai-chat-header {
+            background: var(--bg-primary);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ai-chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .ai-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .chat-message {
+            max-width: 82%;
+            padding: 0.95rem 1.25rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-message.bot {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+
+        .chat-message.user {
+            background: var(--accent-green);
+            color: #04120a;
+            font-weight: 600;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        .chat-message ul {
+            margin-left: 1.2rem;
+            margin-top: 0.4rem;
+        }
+
+        .chat-message li {
+            margin-bottom: 0.2rem;
+        }
+
+        .chat-message code {
+            font-family: var(--font-code);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            color: var(--accent-cyan);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 0.8rem 1.2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .ai-chat-input {
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .ai-chat-input input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            color: #fff;
+            outline: none;
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+        }
+
+        .ai-chat-input input:focus {
+            border-color: var(--accent-green);
+        }
+
+        .ai-chat-input button {
+            background: var(--accent-green);
+            color: #000;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .ai-chat-input button:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        /* Quick Prompt Suggestion Pills */
+        .quick-prompts {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-primary);
+            overflow-x: auto;
+            border-top: 1px solid rgba(46, 58, 82, 0.5);
+        }
+
+        .quick-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.35rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.78rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-pill:hover {
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        /* Technical Specs Feature Grid */
+        .spec-box {
+            border-left: 3px solid var(--accent-green);
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .spec-box h4 {
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .spec-box p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-bolt-lightning"></i>
+            <span>EKLAVYA</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#simulator">Simulator</a></li>
+            <li><a href="#locations">Engine Grid</a></li>
+            <li><a href="#specs">Technical Specs</a></li>
+            <li><a href="#ai-assistant">Eklavya AI</a></li>
+        </ul>
+        <div class="status-badge">
+            <div class="pulse-dot"></div>
+            <span>8 Engines Active</span>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Decentralized Waste-to-Energy Network</h1>
+        <p>Monitor, simulate, and optimize real-time organic waste anaerobic digestion and high-efficiency electrical output using Eklavya micro-converter units.</p>
+    </section>
+
+    <main class="container">
+
+        <section class="card" id="simulator">
+            <div class="section-title">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Interactive Conversion Engine Simulator</span>
+            </div>
+            
+            <div class="grid-2">
+                <div class="simulator-box">
+                    <div class="control-group">
+                        <label for="wasteTextInput">
+                            <span>Enter Waste Feed Amount (in kg)</span>
+                            <span id="wasteValFormatted" style="color: var(--accent-green);">(25.0 Tons)</span>
+                        </label>
+                        <input type="number" id="wasteTextInput" class="text-input" value="25000" min="1" placeholder="Enter waste amount in kg..." oninput="updateMetrics()">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="wasteType">Feedstock / Organic Waste Type (30+ Options)</label>
+                        <select id="wasteType" class="select-input" onchange="updateMetrics()">
+                            
+                            <optgroup label="--- Food & Municipal Waste ---">
+                                <option value="1.2" selected>1. Kitchen Food Scraps & Cooked Meal Waste (High Yield)</option>
+                                <option value="2.5">2. Restaurant Fats, Oils & Grease - FOG (Max Methane)</option>
+                                <option value="1.1">3. Supermarket Expired Produce & Fruits</option>
+                                <option value="1.4">4. Bakery & Pastry Dough Waste</option>
+                                <option value="0.9">5. Municipal Solid Waste - Organic Fraction (MSW)</option>
+                                <option value="0.8">6. Household Yard & Green Landscape Waste</option>
+                                <option value="1.25">7. Hotel & Catering Food Refuse</option>
+                                <option value="1.6">8. Spoiled Dairy, Milk & Cheese Refuse</option>
+                            </optgroup>
+
+                            <optgroup label="--- Agricultural & Crop Residues ---">
+                                <option value="1.3">9. Corn Stover & Maize Straw</option>
+                                <option value="1.1">10. Sugarcane Bagasse & Pressmud</option>
+                                <option value="1.0">11. Rice Straw & Paddy Husks</option>
+                                <option value="0.95">12. Wheat Straw & Cereal Residues</option>
+                                <option value="0.85">13. Citrus Pulp & Spoiled Orchard Fruit</option>
+                                <option value="1.35">14. Spent Coffee Grounds & Husk Waste</option>
+                                <option value="1.2">15. Cassava Peels & Starch Processing Scrap</option>
+                                <option value="0.9">16. Cotton Stalks & Agricultural Biomass</option>
+                                <option value="1.8">17. Palm Oil Mill Effluent (POME)</option>
+                                <option value="0.8">18. Tea Leaf Processing Waste</option>
+                            </optgroup>
+
+                            <optgroup label="--- Livestock & Animal Waste ---">
+                                <option value="0.75">19. Cattle Manure Slurry</option>
+                                <option value="1.3">20. Poultry Litter & Chicken Manure</option>
+                                <option value="0.85">21. Swine / Pig Manure Slurry</option>
+                                <option value="0.7">22. Sheep & Goat Farm Manure</option>
+                                <option value="2.2">23. Slaughterhouse Offal, Blood & Animal Fats</option>
+                                <option value="0.8">24. Dairy Farm Barn Washings</option>
+                            </optgroup>
+
+                            <optgroup label="--- Industrial & Commercial Organics ---">
+                                <option value="1.4">25. Brewery Spent Grain (BSG)</option>
+                                <option value="1.1">26. Winery Grape Pomace & Skins</option>
+                                <option value="0.65">27. Paper Mill & Wood Pulp Sludge</option>
+                                <option value="1.3">28. Starch & Grain Distillery Wastewater</option>
+                                <option value="2.0">29. Fish Processing Scrap & Cannery Offal</option>
+                                <option value="0.85">30. Municipal Bio-Sewage & Primary Sludge</option>
+                                <option value="2.8">31. Bio-Diesel Crude Glycerol Refuse</option>
+                                <option value="0.6">32. Textile Natural Fiber Organic Sludge</option>
+                            </optgroup>
+
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="efficiency">Digester Thermal Efficiency</label>
+                        <select id="efficiency" class="select-input" onchange="updateMetrics()">
+                            <option value="0.92">Mesophilic Mode (37°C Standard)</option>
+                            <option value="0.97" selected>Thermophilic Mode (55°C High Efficiency)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="metric-card">
+                        <span class="title">Est. Power Generated</span>
+                        <div class="value" id="powerOutput">12,125 kWh</div>
+                        <span class="subtitle"><i class="fa-solid fa-bolt"></i> Delivered to local microgrid</span>
+                    </div>
+
+                    <div class="metric-card">
+                        <span class="title">Biogas Yield ($CH_4$)</span>
+                        <div class="value" id="gasYield">3,125 m³</div>
+                        <span class="subtitle"><i class="fa-solid fa-fire-flame-simple"></i> Methane purity ~62%</span>
+                    </div>
+
+                    <div class="metric-card">
+                        <span class="title">Homes Powered / Day</span>
+                        <div class="value" id="homesPowered">404</div>
+                        <span class="subtitle"><i class="fa-solid fa-house"></i> Avg household standard usage</span>
+                    </div>
+
+                    <div class="metric-card">
+                        <span class="title">CO₂ offset Equivalent</span>
+                        <div class="value" id="co2Offset">17.8 Tons</div>
+                        <span class="subtitle"><i class="fa-solid fa-leaf"></i> Greenhouse gas prevented</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" id="locations">
+            <div class="section-title">
+                <i class="fa-solid fa-network-wired"></i>
+                <span>Active Eklavya Converter Engine Facilities</span>
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Select an active engine node to inspect live capacity, storage load, and inverter state.</p>
+
+            <div class="grid-3" id="locationGrid">
+                </div>
+        </section>
+
+        <section class="card" id="specs">
+            <div class="section-title">
+                <i class="fa-solid fa-microchip"></i>
+                <span>Eklavya Hardware & Software Architecture</span>
+            </div>
+
+            <div class="grid-3">
+                <div class="spec-box">
+                    <h4>Anaerobic Digestion Assembly</h4>
+                    <p>Continuous stirred-tank reactor (CSTR) designed for rapid conversion of complex organic sludge into biogas utilizing thermophilic bacterial strains.</p>
+                </div>
+                <div class="spec-box">
+                    <h4>Microcontroller Feed Control</h4>
+                    <p>STM32/ESP32-driven telemetry loop running automated peristaltic biomass pumps, adjusting retention time dynamically based on load.</p>
+                </div>
+                <div class="spec-box">
+                    <h4>Gas Composition Sensors</h4>
+                    <p>Integrated optical infrared sensors tracking real-time $CH_4$, $CO_2$, and $H_2S$ levels to ensure safe, high-yield combustion.</p>
+                </div>
+                <div class="spec-box">
+                    <h4>Grid-Tied Inverter Module</h4>
+                    <p>High-efficiency pure sine wave DC-AC inverter delivering 98.4% conversion efficiency directly into local 240V/415V distribution grids.</p>
+                </div>
+                <div class="spec-box">
+                    <h4>Modular Steel Frame</h4>
+                    <p>Weatherproof, ISO-containerized frame constructed from reinforced structural steel for low-cost, plug-and-play decentralized deployment.</p>
+                </div>
+                <div class="spec-box">
+                    <h4>Byproduct Recovery System</h4>
+                    <p>Extracts nutrient-dense liquid digestate and solid bio-fertilizer safely, creating a zero-waste closed loop.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" id="ai-assistant">
+            <div class="section-title">
+                <i class="fa-solid fa-robot"></i>
+                <span>Eklavya AI Core - Next-Gen Neural Intelligence</span>
+            </div>
+
+            <div class="ai-chat-container">
+                <div class="ai-chat-header">
+                    <div class="ai-chat-header-info">
+                        <div class="ai-avatar"><i class="fa-solid fa-brain"></i></div>
+                        <div>
+                            <strong style="color: #fff; display: block; font-size: 0.95rem;">Eklavya Cognitive Intelligence v4.0</strong>
+                            <span style="color: var(--accent-green); font-size: 0.75rem;"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> Live Grid Telemetry Connected</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-code);">
+                        MODEL: EKLAVYA-NEURAL-8B
+                    </div>
+                </div>
+
+                <div class="ai-chat-messages" id="chatWindow">
+                    <div class="chat-message bot">
+                        Greetings! I am <strong>Eklavya AI Core</strong>, your adaptive intelligence assistant for our waste-to-energy conversion grid.
+                        <br><br>
+                        I analyze active digesters, calculate feedstock yields across all 32 waste categories, evaluate inverter electrical output, and monitor facility capacity levels in real time. How can I assist you today?
+                    </div>
+                </div>
+
+                <div class="quick-prompts">
+                    <div class="quick-pill" onclick="sendQuickPrompt('What is our current live calculation in the simulator?')">📊 Current Live Simulator Status</div>
+                    <div class="quick-pill" onclick="sendQuickPrompt('Which feedstock yields the highest energy?')">🔥 Highest Energy Feedstocks</div>
+                    <div class="quick-pill" onclick="sendQuickPrompt('List active facility storage levels')">🏬 Facility Capacity Overview</div>
+                    <div class="quick-pill" onclick="sendQuickPrompt('Explain how the anaerobic digester work step by step')">⚙️ How Digestion Works</div>
+                    <div class="quick-pill" onclick="sendQuickPrompt('Calculate output for 50000 kg of restaurant oil waste')">🧮 Sample Yield Calculation</div>
+                </div>
+
+                <div class="ai-chat-input">
+                    <input type="text" id="userInput" placeholder="Ask about system efficiency, methane output, engine status, feedstocks..." onkeydown="handleKey(event)">
+                    <button onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i> Send</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Data for Engine Locations across major facilities
+        const engineLocations = [
+            { id: 1, name: "Alpha Hub - Metro South", type: "High-Capacity Urban", capacityKg: 150000, currentStorageKg: 112000, powerKW: 450, status: "Optimal", methanePurity: "63.2%" },
+            { id: 2, name: "Beta Facility - Industrial Park", type: "Heavy Industrial", capacityKg: 250000, currentStorageKg: 198000, powerKW: 820, status: "Optimal", methanePurity: "64.8%" },
+            { id: 3, name: "Gamma Unit - Agri-Valley", type: "Agricultural Biomass", capacityKg: 100000, currentStorageKg: 45000, powerKW: 290, status: "Optimal", methanePurity: "61.5%" },
+            { id: 4, name: "Delta Hub - North Eco-Zone", type: "Municipal Clean Energy", capacityKg: 180000, currentStorageKg: 135000, powerKW: 510, status: "Optimal", methanePurity: "62.0%" },
+            { id: 5, name: "Epsilon Station - Harbor Port", type: "Commercial Bulk", capacityKg: 300000, currentStorageKg: 270000, powerKW: 1100, status: "High Load", methanePurity: "65.1%" },
+            { id: 6, name: "Zeta Converter - Tech Campus", type: "Micro-Decentralized", capacityKg: 50000, currentStorageKg: 22000, powerKW: 120, status: "Optimal", methanePurity: "60.9%" },
+            { id: 7, name: "Omega Unit - Bio-Refinery East", type: "Industrial Biosolids", capacityKg: 200000, currentStorageKg: 160000, powerKW: 680, status: "Optimal", methanePurity: "63.7%" },
+            { id: 8, name: "Sigma Converter - Rural Grid North", type: "Agricultural Decentralized", capacityKg: 80000, currentStorageKg: 31000, powerKW: 190, status: "Optimal", methanePurity: "61.1%" }
+        ];
+
+        // Global dynamic variable trackers for AI context
+        let currentSimulatorState = {
+            wasteKg: 25000,
+            wasteTypeName: "Kitchen Food Scraps & Cooked Meal Waste",
+            density: 1.2,
+            efficiency: 0.97,
+            kwh: 12125,
+            biogasM3: 3125,
+            homes: 404,
+            co2Tons: 17.8
+        };
+
+        // Render Location Cards
+        function renderLocations() {
+            const container = document.getElementById("locationGrid");
+            container.innerHTML = "";
+
+            engineLocations.forEach(loc => {
+                const percentage = Math.round((loc.currentStorageKg / loc.capacityKg) * 100);
+                const card = document.createElement("div");
+                card.className = "location-item";
+                card.innerHTML = `
+                    <div class="location-header">
+                        <span class="location-name">${loc.name}</span>
+                        <span class="location-type">${loc.type}</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">
+                        <div><i class="fa-solid fa-microchip"></i> Output: <strong>${loc.powerKW} kW</strong> current rate</div>
+                        <div><i class="fa-solid fa-boxes-stacked"></i> Storage: <strong>${loc.currentStorageKg.toLocaleString()} / ${loc.capacityKg.toLocaleString()} kg</strong> (${percentage}%)</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${percentage}%;"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Live Dynamic Calculations for Simulator via Custom Text Input Box & Feedstock Selection
+        function updateMetrics() {
+            const wasteInputElem = document.getElementById("wasteTextInput");
+            let wasteKg = parseFloat(wasteInputElem.value);
+
+            if (isNaN(wasteKg) || wasteKg < 0) {
+                wasteKg = 0;
+            }
+
+            const selectElem = document.getElementById("wasteType");
+            const density = parseFloat(selectElem.value);
+            const wasteTypeName = selectElem.options[selectElem.selectedIndex].text;
+            const efficiency = parseFloat(document.getElementById("efficiency").value);
+
+            // Dynamic Display formatting in Tons
+            document.getElementById("wasteValFormatted").innerText = "(" + (wasteKg / 1000).toFixed(2) + " Tons)";
+
+            // Calculation Formulas
+            const m3Biogas = wasteKg * 0.125 * density;
+            const kwhGenerated = m3Biogas * 2.1 * efficiency;
+            const homes = Math.round(kwhGenerated / 30);
+            const co2 = (kwhGenerated * 0.0007).toFixed(1);
+
+            document.getElementById("powerOutput").innerText = Math.round(kwhGenerated).toLocaleString() + " kWh";
+            document.getElementById("gasYield").innerText = Math.round(m3Biogas).toLocaleString() + " m³";
+            document.getElementById("homesPowered").innerText = homes.toLocaleString();
+            document.getElementById("co2Offset").innerText = co2 + " Tons";
+
+            // Update Global State for AI
+            currentSimulatorState = {
+                wasteKg: wasteKg,
+                wasteTypeName: wasteTypeName,
+                density: density,
+                efficiency: efficiency,
+                kwh: Math.round(kwhGenerated),
+                biogasM3: Math.round(m3Biogas),
+                homes: homes,
+                co2Tons: co2
+            };
+        }
+
+        // Chatbot Interface Handlers
+        function sendQuickPrompt(promptText) {
+            document.getElementById("userInput").value = promptText;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const inputField = document.getElementById("userInput");
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            appendChat(text, "user");
+            inputField.value = "";
+
+            // Show Typing Indicator
+            showTypingIndicator();
+
+            // Simulate realistic Neural AI thinking time (600ms - 1200ms)
+            const thinkTime = Math.floor(Math.random() * 600) + 600;
+
+            setTimeout(() => {
+                removeTypingIndicator();
+                const reply = smartAiEngine(text);
+                appendChat(reply, "bot");
+            }, thinkTime);
+        }
+
+        function handleKey(e) {
+            if (e.key === "Enter") sendMessage();
+        }
+
+        function appendChat(msg, sender) {
+            const chatWindow = document.getElementById("chatWindow");
+            const div = document.createElement("div");
+            div.className = `chat-message ${sender}`;
+            div.innerHTML = msg;
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatWindow = document.getElementById("chatWindow");
+            const div = document.createElement("div");
+            div.className = "typing-indicator";
+            div.id = "typingIndicator";
+            div.innerHTML = `<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>`;
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById("typingIndicator");
+            if (indicator) indicator.remove();
+        }
+
+        // =========================================================================
+        // HIGHLY INTELLIGENT COMPREHENSIVE AI ENGINE (Eklavya Neural Knowledge Base)
+        // =========================================================================
+        function smartAiEngine(userText) {
+            const query = userText.toLowerCase();
+
+            // 1. Math Query Detection (e.g. "calculate 5000 kg food waste" or numbers)
+            const numberMatches = query.match(/\d+/g);
+            if ((query.includes("calculate") || query.includes("yield") || query.includes("output for") || query.includes("what if")) && numberMatches) {
+                const customKg = parseInt(numberMatches[0]);
+                
+                // Determine feed multiplier from query or default to 1.2
+                let multiplier = 1.2;
+                let feedName = "General Organic Scraps";
+                if (query.includes("oil") || query.includes("fog") || query.includes("grease")) { multiplier = 2.5; feedName = "Restaurant Fats, Oils & Grease"; }
+                else if (query.includes("glycerol") || query.includes("biodiesel")) { multiplier = 2.8; feedName = "Bio-Diesel Crude Glycerol Refuse"; }
+                else if (query.includes("slaughterhouse") || query.includes("animal fat")) { multiplier = 2.2; feedName = "Slaughterhouse Offal & Animal Fats"; }
+                else if (query.includes("fish")) { multiplier = 2.0; feedName = "Fish Processing Scrap"; }
+                else if (query.includes("manure") || query.includes("cattle")) { multiplier = 0.75; feedName = "Cattle Manure Slurry"; }
+
+                const estBiogas = Math.round(customKg * 0.125 * multiplier);
+                const estKwh = Math.round(estBiogas * 2.1 * 0.97);
+                const estHomes = Math.round(estKwh / 30);
+                const estCo2 = (estKwh * 0.0007).toFixed(2);
+
+                return `<strong>🧮 Instant Yield Projection Analysis:</strong><br><br>` +
+                       `For a custom batch of <code>${customKg.toLocaleString()} kg</code> using <strong>${feedName}</strong>:<br>` +
+                       `• <strong>Estimated Biogas ($CH_4$):</strong> ${estBiogas.toLocaleString()} m³<br>` +
+                       `• <strong>Net Electrical Energy:</strong> <code>${estKwh.toLocaleString()} kWh</code><br>` +
+                       `• <strong>Daily Home Power Capacity:</strong> ${estHomes.toLocaleString()} households<br>` +
+                       `• <strong>Carbon Avoidance:</strong> ${estCo2} Tons of $CO_2$ equivalent.<br><br>` +
+                       `<em>Note: Calculated assuming Thermophilic Anaerobic Digestion (55°C) with 98.4% inverter conversion efficiency.</em>`;
+            }
+
+            // 2. Current Live Simulator Telemetry Query
+            if (query.includes("simulator") || query.includes("current calculation") || query.includes("live status") || query.includes("settings")) {
+                return `<strong>📊 Live Simulator Telemetry Context:</strong><br><br>` +
+                       `The simulator is currently configured for:<br>` +
+                       `• <strong>Input Feed Amount:</strong> <code>${currentSimulatorState.wasteKg.toLocaleString()} kg</code> (${(currentSimulatorState.wasteKg/1000).toFixed(2)} Tons)<br>` +
+                       `• <strong>Selected Feedstock:</strong> ${currentSimulatorState.wasteTypeName}<br>` +
+                       `• <strong>Digester Thermal Mode:</strong> ${currentSimulatorState.efficiency === 0.97 ? "Thermophilic Mode (55°C High Yield)" : "Mesophilic Mode (37°C Standard)"}<br>` +
+                       `• <strong>Current Output Yield:</strong> <code>${currentSimulatorState.kwh.toLocaleString()} kWh</code>, powering approximately <strong>${currentSimulatorState.homes} homes</strong> and offsetting <strong>${currentSimulatorState.co2Tons} Tons of $CO_2$</strong>.`;
+            }
+
+            // 3. High Yield Feedstock Queries
+            if (query.includes("highest") || query.includes("best waste") || query.includes("most energy") || query.includes("feedstock") || query.includes("yield")) {
+                return `<strong>🔥 Top Energy-Dense Organic Feedstocks in Eklavya System:</strong><br><br>` +
+                       `1. <code>Bio-Diesel Crude Glycerol Refuse</code> (Density Factor: 2.8x) - Highest energy density available.<br>` +
+                       `2. <code>Restaurant Fats, Oils & Grease (FOG)</code> (Density Factor: 2.5x) - Rapid digestion with maximum bio-methane output.<br>` +
+                       `3. <code>Slaughterhouse Offal & Animal Fats</code> (Density Factor: 2.2x) - Exceptional lipid-to-gas conversion.<br>` +
+                       `4. <code>Fish Processing Scrap & Cannery Offal</code> (Density Factor: 2.0x) - High protein-fat conversion ratio.<br>` +
+                       `5. <code>Palm Oil Mill Effluent (POME)</code> (Density Factor: 1.8x) - Industrial organic wastewater.<br><br>` +
+                       `<em>Tip: You can select any of these in the simulator drop-down above to see real-time output spikes!</em>`;
+            }
+
+            // 4. Locations & Capacity Overview
+            if (query.includes("location") || query.includes("facility") || query.includes("capacity") || query.includes("where") || query.includes("storage")) {
+                let totalCap = 0;
+                let totalStored = 0;
+                engineLocations.forEach(l => {
+                    totalCap += l.capacityKg;
+                    totalStored += l.currentStorageKg;
+                });
+                const totalPct = Math.round((totalStored / totalCap) * 100);
+
+                return `<strong>🏬 Network Facilities & Storage Overview:</strong><br><br>` +
+                       `Eklavya currently monitors <strong>8 decentralized modular stations</strong>:<br>` +
+                       `• <strong>Total Network Storage Load:</strong> <code>${totalStored.toLocaleString()} / ${totalCap.toLocaleString()} kg</code> (${totalPct}% filled)<br>` +
+                       `• <strong>Highest Capacity Hub:</strong> <code>Epsilon Station - Harbor Port</code> (300,000 kg capacity)<br>` +
+                       `• <strong>Highest Power Output:</strong> Epsilon Station generating 1,100 kW continuous.<br><br>` +
+                       `All nodes maintain active telemetry streaming via microcontrollers over safe MQTT protocols.`;
+            }
+
+            // 5. How anaerobic digestion / system works
+            if (query.includes("how") && (query.includes("work") || query.includes("digestion") || query.includes("convert") || query.includes("process"))) {
+                return `<strong>⚙️ How Eklavya Converts Waste to Electricity:</strong><br><br>` +
+                       `1. <strong>Pre-Treatment & Automated Feed:</strong> Microcontrollers (ESP32/STM32) control peristaltic pumps that feed organic waste into an enclosed stainless CSTR reactor.<br>` +
+                       `2. <strong>Anaerobic Digestion:</strong> In the absence of oxygen, thermophilic bacteria (55°C) break down fats, proteins, and carbohydrates, converting them into rich Biogas ($CH_4 + CO_2$).<br>` +
+                       `3. <strong>Gas Purification & Optical Monitoring:</strong> NDIR infrared sensors check gas composition, ensuring methane purity stays above 60%.<br>` +
+                       `4. <strong>Micro-Turbine & Pure Sine Inverter:</strong> The bio-methane fuels micro-combustion engines connected to pure sine wave DC-AC inverters, delivering 98.4% efficient AC electricity directly to the local microgrid.`;
+            }
+
+            // 6. Inverter & Electrical Hardware Specs
+            if (query.includes("inverter") || query.includes("hardware") || query.includes("electrical") || query.includes("grid") || query.includes("spec")) {
+                return `<strong>⚡ Eklavya Inverter & Hardware Technical Specs:</strong><br><br>` +
+                       `• <strong>Inverter Type:</strong> Grid-Tied Pure Sine Wave DC-AC Transformerless Module.<br>` +
+                       `• <strong>Conversion Efficiency:</strong> 98.4% peak efficiency with dynamic MPPT power tracking.<br>` +
+                       `• <strong>Grid Output:</strong> 240V Single-Phase / 415V Three-Phase AC at 50/60 Hz sync.<br>` +
+                       `• <strong>Control Core:</strong> STM32 32-bit ARM Cortex-M4 microcontroller running real-time RTOS telemetry loop.<br>` +
+                       `• <strong>Safety Protocols:</strong> Automated overvoltage, islanding prevention, gas leakage auto-shutoff, and thermal surge protection.`;
+            }
+
+            // 7. General AI fallback with smart contextual prompt
+            return `<strong>🤖 Eklavya Intelligence Core Response:</strong><br><br>` +
+                   `I've analyzed your query regarding <em>"${userText}"</em>. Eklavya's decentralized engine network is operating under optimal conditions with 8 active stations connected.<br><br>` +
+                   `You can ask me specific questions like:<br>` +
+                   `• <code>"Calculate output for 15000 kg of spent coffee grounds"</code><br>` +
+                   `• <code>"What is our current storage capacity at Harbor Port?"</code><br>` +
+                   `• <code>"Explain how the gas composition sensors work"</code><br>` +
+                   `• <code>"Show high energy waste options"</code>`;
+        }
+
+        // Initialization
+        window.onload = function() {
+            renderLocations();
+            updateMetrics();
+        };
+    </script>
+</body>
+</html>
